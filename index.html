@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <title>Shekinah's @18 RSVP</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
 
 <style>
@@ -38,8 +39,9 @@ button:hover { background:#a00000; box-shadow:0 5px 15px rgba(160,0,0,0.4); }
 
   <p id="message"></p>
 
-  <!-- RSVP form -->
-  <form id="rsvpForm" class="hidden" method="POST" target="hidden_iframe" action="https://script.google.com/macros/s/AKfycbwhD5aULno_V83NJK92usX0ON3LKn4wKlQ7TEQwZrnwZd_GpUDnyFXwxAbeLdCtfHEz/exec">
+  <!-- RSVP Form -->
+  <form id="rsvpForm" class="hidden" method="POST" target="hidden_iframe"
+    action="https://script.google.com/macros/s/AKfycbwXoXIT4hD4u8Zf8R3zbEj8eAmSLawvFFdCzbS2NHYNmHtwUWSGnlNrgnu6DRSAx8Sl/exec">
     <div id="membersList"></div>
     <button type="submit">Confirm RSVP</button>
   </form>
@@ -47,10 +49,11 @@ button:hover { background:#a00000; box-shadow:0 5px 15px rgba(160,0,0,0.4); }
   <div id="thankYouCard"></div>
 </div>
 
-<!-- Hidden iframe for form submission -->
 <iframe name="hidden_iframe" style="display:none;"></iframe>
 
 <script>
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwXoXIT4hD4u8Zf8R3zbEj8eAmSLawvFFdCzbS2NHYNmHtwUWSGnlNrgnu6DRSAx8Sl/exec";
+
 function searchGuest() {
   const name = document.getElementById("guestName").value.trim();
   const message = document.getElementById("message");
@@ -65,10 +68,7 @@ function searchGuest() {
 
   if (!name) { message.innerText = "Please enter your name."; return; }
 
-  // GET request to Apps Script to retrieve group members
-  const url = "https://script.google.com/macros/s/AKfycbwhD5aULno_V83NJK92usX0ON3LKn4wKlQ7TEQwZrnwZd_GpUDnyFXwxAbeLdCtfHEz/exec" + encodeURIComponent(name);
-  
-  fetch(url)
+  fetch(`${WEB_APP_URL}?name=${encodeURIComponent(name)}`)
     .then(res => res.json())
     .then(data => {
       if (!data.members || data.members.length === 0) {
@@ -82,19 +82,24 @@ function searchGuest() {
       data.members.forEach(member => {
         const div = document.createElement("div");
         div.style.marginBottom = "10px";
+
         div.innerHTML = `
-          <span>${member.name}</span>
+          <strong>${member.name}</strong><br>
           <input type="hidden" name="row" value="${member.row}">
           <select name="attendance" required>
-            <option value="">--Select--</option>
-            <option value="Yes" ${member.attendance==="Yes"?"selected":""}>Yes</option>
-            <option value="No" ${member.attendance==="No"?"selected":""}>No</option>
+            <option value="">Select</option>
+            <option value="Yes" ${member.attendance === "Yes" ? "selected" : ""}>Yes</option>
+            <option value="No" ${member.attendance === "No" ? "selected" : ""}>No</option>
           </select>
         `;
+
         membersList.appendChild(div);
       });
     })
-    .catch(() => message.innerText = "Error connecting to server.");
+    .catch(err => {
+      console.error(err);
+      message.innerText = "Unable to connect to server.";
+    });
 }
 
 // Show thank-you after submission
@@ -104,7 +109,7 @@ document.getElementById("rsvpForm").addEventListener("submit", function() {
   const thankYouCard = document.getElementById("thankYouCard");
   thankYouCard.innerText = "RSVP saved! Thank you 💖";
   thankYouCard.style.display = "block";
-  setTimeout(() => thankYouCard.classList.add("show"), 50);
+  setTimeout(()=>thankYouCard.classList.add("show"),50);
 });
 </script>
 
